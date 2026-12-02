@@ -1,21 +1,13 @@
 import { test, expect } from '@playwright/test';
+import fs from 'node:fs';
 
-test('Login using mobile number', async ({ page }) => {
-    const phone = process.env.MMT_MOBILE_NUMBER;
-    test.skip(!phone, 'Set MMT_MOBILE_NUMBER to run the live login test');
+const state = 'playwright/.auth/user.json';
+test.use({ storageState: fs.existsSync(state) ? state : undefined });
 
-    await page.goto('https://www.makemytrip.com/');
-
-    const mobileNumber = page.getByPlaceholder('Enter Mobile Number');
-    await expect(mobileNumber).toBeVisible();
-    await mobileNumber.fill(phone);
-
-    const continueButton = page.getByRole('button', {
-        name: 'CONTINUE',
-        exact: true
-    });
-    await expect(continueButton).toBeEnabled();
-    await continueButton.click();
-
-    // TODO: Verify the OTP screen after inspecting its DOM.
+test('Verify saved MakeMyTrip login', async ({ page }) => {
+  test.skip(!fs.existsSync(state) || !process.env.MMT_ACCOUNT_TEXT, 'Run local authentication setup and set MMT_ACCOUNT_TEXT');
+  test.skip(test.info().project.name !== 'chromium', 'Session reuse is currently scoped to Chromium');
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByText(process.env.MMT_ACCOUNT_TEXT, { exact: true })).toBeVisible({ timeout: 30000 });
+  await expect(page.getByText('Login or Create Account', { exact: true })).toBeHidden();
 });
