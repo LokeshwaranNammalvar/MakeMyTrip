@@ -15,13 +15,19 @@ async function main() {
   try {
     const context = await browser.newContext();
     const page = await context.newPage();
-    await page.goto(baseURL, { waitUntil: 'domcontentloaded' });
+    console.log('Opening MakeMyTrip...');
+    const response = await page.goto(baseURL, { waitUntil: 'commit', timeout: 60000 });
+    if (response && !response.ok()) throw new Error('MakeMyTrip navigation returned HTTP ' + response.status());
+    console.log('Navigation committed. Waiting for login popup...');
     await expect(page.getByText('Personal Account', { exact: true })).toBeVisible({ timeout: 30000 });
+    console.log('Login popup visible. Opening Google sign-in...');
     const button = page.frameLocator('iframe[src*="accounts.google.com"]').getByRole('button');
     const popupPromise = page.waitForEvent('popup', { timeout: 30000 });
     const [google] = await Promise.all([popupPromise, button.click({ timeout: 30000 })]);
     await google.waitForURL(url => url.origin === 'https://accounts.google.com', { timeout: 30000 });
+    console.log('Google authentication window opened.');
     if (email && password) {
+      console.log('Entering Google credentials...');
       await google.locator('input[type="email"]').fill(email);
       await google.getByRole('button', { name: 'Next', exact: true }).click();
       const field = google.locator('input[type="password"]:visible');
@@ -40,7 +46,13 @@ async function main() {
     await browser.close();
   }
 }
-main().catch(() => {
-  console.error('Authentication failed. Check Google sign-in, popup and account label. No new state saved unless verification succeeded.');
+main().catch((error) => {
+  // Redact credentials before printing Playwright diagnostics.
+  let details = String(error.stack || error);
+  for (const secret of [email, password, accountText]) {
+    if (secret && secret.length > 1) details = details.split(secret).join('[REDACTED]');
+  }
+  console.error('Authentication failed! Review diagnostics before sharing.');
+  console.error(details);
   process.exitCode = 1;
 });
