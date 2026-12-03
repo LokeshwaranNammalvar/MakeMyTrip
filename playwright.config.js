@@ -1,4 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const authState = path.resolve('playwright/.auth/user.json');
+const savedState = fs.existsSync(authState) ? authState : undefined;
 
 export default defineConfig({
   testDir: './tests',
@@ -12,7 +17,14 @@ export default defineConfig({
     trace: 'off',
   },
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'], launchOptions: { args: ['--disable-http2'] } } },
+    {
+      name: 'chromium',
+      use: {
+        ...devices['Desktop Chrome'],
+        launchOptions: { args: ['--disable-http2'] },
+        storageState: savedState,
+      },
+    },
     { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
     { name: 'webkit', use: { ...devices['Desktop Safari'] } },
   ],
