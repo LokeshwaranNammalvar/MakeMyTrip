@@ -14,13 +14,14 @@ export default defineConfig({
   reporter: 'html',
   use: {
     baseURL: process.env.BASE_URL || 'https://www.makemytrip.com/',
-    trace: 'off',
+    trace: 'on-first-retry',
   },
   projects: [
     {
       name: 'chromium',
       use: {
         ...devices['Desktop Chrome'],
+        channel: 'chrome',
         launchOptions: { args: ['--disable-http2'] },
         storageState: savedState,
       },
