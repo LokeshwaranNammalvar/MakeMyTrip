@@ -1,33 +1,21 @@
 # MakeMyTrip Playwright Automation
 
-JavaScript end-to-end testing using Playwright and Page Object Model.
+JavaScript guest-mode testing with Playwright and Page Object Model.
 
-## Setup (Node.js 22+)
+## Setup
 
 ```sh
 npm ci
 npx playwright install chromium
+npm test -- --headed
 ```
 
-Copy .env.example to .env locally. Set MMT_ACCOUNT_TEXT to the exact visible signed-in account label on MakeMyTrip. Optionally set GOOGLE_EMAIL and GOOGLE_PASSWORD for automatic entry (quote values containing special characters). Leave both empty to sign in manually. Use only an authorized test account.
+Run the homepage smoke test with `npm test -- tests/home/home.spec.js --headed`.
+Open the report with `npx playwright show-report`.
+No credentials or saved session are required. BASE_URL can be set in the shell; .env.example is optional and is not automatically loaded.
 
-```sh
-node --env-file=.env scripts/authenticate.cjs
-node --env-file=.env node_modules/@playwright/test/cli.js test tests/home/login.spec.js --project=chromium
-```
+## Scope
 
-The first command opens a headed browser and attempts Google login. Complete any required verification yourself. Google may reject automated browsers. The script saves state only after checking the account label and absence of the login prompt. The second command verifies session reuse headlessly. Repeat setup if the session expires. Google credentials are not needed for subsequent tests; remove them from .env after setup if desired. Never commit .env or playwright/.auth/user.json, or share authenticated reports. The existing .gitignore excludes both. The Chromium HTTP/2 workaround is retained.
-
-## Framework
-
-- pages/: module-specific page objects
-- components/: shared UI components
-- tests/: module specs and regression tests
-- test-data/: module inputs and shared data
-- fixtures/, hooks/: reusable test lifecycle setup
-- utils/, constants/, config/: shared helpers and configuration
-- docs/: framework guide and test scenarios
-
-Booking automation stops before real payment or booking confirmation. Use authorized testing access. Never commit credentials or real passenger data.
+Dismiss the optional login popup, then test public flight search. OTP and Google login are deferred due to observed Continue-button failures and Google security restrictions. Navigation timeouts remain under investigation. The guest smoke test and popup locator require live verification. No real bookings or payments.
 
 See [framework guide](docs/framework-guide.md) and [test scenarios](docs/test-scenarios.md).
