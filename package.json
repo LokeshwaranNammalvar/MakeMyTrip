@@ -2,10 +2,9 @@
   "name": "makemytrip",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
   "scripts": {
-    "auth:setup": "node --env-file=.env scripts/authenticate.cjs",
-    "test:auth": "node --env-file=.env ./node_modules/@playwright/test/cli.js test tests/home/login.spec.js --project=chromium"
+    "test": "playwright test --project=chromium",
+    "test:report": "playwright show-report"
   },
   "keywords": [],
   "author": "",
